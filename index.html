@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Erişimi: İlk Temas</title>
+    <style>
+        body {
+            background-color: #0d0208;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #terminal {
+            width: 80%;
+            max-width: 600px;
+            border: 1px solid #00ff41;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            background: rgba(0, 0, 0, 0.9);
+        }
+        .line { margin-bottom: 10px; line-height: 1.4; }
+        .cursor { display: inline-block; width: 10px; height: 18px; background: #00ff41; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        input {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            width: 100%;
+        }
+        .hidden { display: none; }
+        .success { color: #fff; font-weight: bold; text-shadow: 0 0 10px #00ff41; }
+        .error { color: #ff0040; font-weight: bold; text-shadow: 0 0 10px #ff0040; }
+    </style>
+</head>
+<body>
+
+<div id="terminal">
+    <div id="output">
+        <div class="line"> > KAYIP VERİ PAKETİ BULUNDU: "Hediyelerin Kilidi"</div>
+        <div class="line"> > ⚠️  UYARI: 3 YANLIŞ CEVAP = OTOMATİK İMHA ⚠️</div>
+        <div class="line"> > OYUN BAŞLIYOR :)</div>
+        <hr style="border: 0.5px solid #00ff41;">
+    </div>
+    <div id="input-area" class="line">
+        <span id="prompt"> > 1. İpucu: Beraber izlediğimiz ilk filmin adı neydi? 🎦 </span>
+        <input type="text" id="userInput" autofocus autocomplete="off">
+    </div>
+</div>
+
+<script>
+    const output = document.getElementById('output');
+    const input = document.getElementById('userInput');
+    const prompt = document.getElementById('prompt');
+
+    let step = 0;
+    let attempts = 0;
+    const maxAttempts = 3;
+    
+    // BURAYI KENDİ BİLGİLERİNE GÖRE DÜZENLE
+    const config = {
+        movieName: "zootropolis", // Beraber izlediğiniz ilk film
+        toiletPlace: "liberta", // Tuvaletini beğendiği mekan :)
+        carModel: "ford", // Sevişmenizin en büyük tanığı arabanın modeli
+        convincingPhoto: "meme", // Onu ikna eden o foto ne idi :)
+        finalDate: "2211> ŞFRELI BELLEK SİSTEMİ BAŞLATILIYOR.2025" // Gerçek tanışma tarihi (QR şifresi)
+    };
+
+    input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            const val = input.value.toLowerCase().trim();
+            processInput(val);
+            input.value = '';
+        }
+    });
+
+    function addLine(text, isSuccess = false, isError = false) {
+        const div = document.createElement('div');
+        let className = 'line';
+        if (isSuccess) className += ' success';
+        if (isError) className += ' error';
+        div.className = className;
+        div.innerHTML = `> ${text}`;
+        output.appendChild(div);
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function gameOver() {
+        addLine("⚠️  3 YANLIŞ CEVAP TESPİT EDİLDİ!", true, true);
+        addLine("SİSTEM KENDİNİ İMHA EDİYOR...", true, true);
+        addLine("💥 BOOM! 💥", true, true);
+        addLine("Belki bir dahaki sefere daha dikkatli olursun 😏", true);
+        document.getElementById('input-area').style.display = 'none';
+        
+        // 3 saniye sonra sayfayı yenile
+        setTimeout(() => {
+            addLine("Sistem yeniden başlatılıyor...");
+            setTimeout(() => location.reload(), 2000);
+        }, 3000);
+    }
+
+    function checkAttempts() {
+        attempts++;
+        addLine(`⚠️  YANLIŞ! ${maxAttempts - attempts} hakkın kaldı.`, false, true);
+        if (attempts >= maxAttempts) {
+            gameOver();
+            return false;
+        }
+        return true;
+    }
+
+    function processInput(val) {
+        if (attempts >= maxAttempts) return;
+        
+        if (step === 0) {
+            if (val.includes(config.movieName)) {
+                addLine("🎥 Ah evet, o güzel film! Sinyal gücü %25.", true);
+                addLine("Daha samimi anılar taranıyor...");
+                prompt.innerHTML = " > 2. İpucu: Tuvaletini çok beğendiğim mekanın adı? :) ";
+                step++;
+            } else {
+                addLine("Hmm, o romantic anımızı unutuyor musun? 🤔");
+                if (!checkAttempts()) return;
+            }
+        } else if (step === 1) {
+            if (val.includes(config.toiletPlace)) {
+                addLine("😂 HAHAHAHA evet, o tuvalet gerçekten mükemmeldi! Sinyal gücü %50.", true);
+                addLine("Daha utandırıcı anılar yükleniyor...");
+                prompt.innerHTML = " > 3. İpucu: Sevişmemizin en büyük tanığı arabanın modeli? 🚗💕 ";
+                step++;
+            } else {
+                addLine("O özel tuvalet deneyimini unutuyor musun? 🙈");
+                if (!checkAttempts()) return;
+            }
+        } else if (step === 2) {
+            if (val.includes(config.carModel)) {
+                addLine("🙈🔥 Evet, o araba her şeyin tanığıydı! Sinyal gücü %75.", true);
+                addLine("En kritik bellek parçası çözümleniyor...");
+                prompt.innerHTML = " > 4. İpucu: Beni ikna etmende etkili olan o foto neydi? 😏📸 ";
+                step++;
+            } else {
+                addLine("O arabadaki anılarımızı unutuyor musun? 😳");
+                if (!checkAttempts()) return;
+            }
+        } else if (step === 3) {
+            if (val.includes(config.convincingPhoto)) {
+                addLine("😍 OHHH o foto! Gerçekten etkili olmuştu!", true);
+                addLine("🏆 ÖDÜL KAZANDIN! Özel ipucu açılıyor...");
+                addLine("💡 İPUCU: İnstagramımı bulabilmek için ne kadar çabalaman gerektiğini düşündüğün o gün 😏");
+                addLine("💭 O günü hatırla... GGAAYYYY formatında yaz");
+                addLine("Artık Hediyelere Ulaşabilirsin!", true);
+                 addLine("O zaman bu şifreye neden ihtiyacın olduğunu anlıycaksın :) Seni seviyorum", true);
+                document.getElementById('input-area').style.display = 'none';
+            } else {
+                addLine("O büyüleyici foto'yu unutuyor musun? 😄");
+                if (!checkAttempts()) return;
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
